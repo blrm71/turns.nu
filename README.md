@@ -25,7 +25,8 @@ as it is, so whatever is on `main` is live at https://turns.nu.
 - The Pro price in `index.html` and `press.html`, and the list of what's free and what's
   Pro, match the App Store and the app.
 - The songs and playlists in the opening and in "Try a mix" are made up, so they need no
-  one's permission. The device pictures come from the App Store screenshots.
+  one's permission. The device pictures come from the App Store screenshots, except
+  `iphone-next.webp`, which is the app's own demo data in the same phone.
 - `join.html` reads the same link format as `PartyInviteLink` in the apps. Change them together.
 
 ## When Turns for Android is out

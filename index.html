@@ -28,8 +28,9 @@
   .hero .inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
   .hero h1 { font-size: clamp(46px, 7vw, 88px); font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; }
   .hero .say { margin-top: 22px; max-width: 34ch; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; }
-  .hero .button { margin-top: 30px; font-size: 18px; }
-  .hero .on { margin-top: 14px; font-size: 16px; color: var(--mute); }
+  .hero .badge { display: inline-block; margin-top: 30px; }
+  .hero .badge img { width: auto; height: 60px; }
+  .hero .on { margin-top: 18px; font-size: 16px; color: var(--mute); }
 
   /* The ring from the app icon. Each quarter turn brings the next playlist's song to the middle. */
   .ring { position: relative; width: min(100%, 520px); max-width: calc(100svh - 230px); margin: 0 auto; justify-self: center; }
@@ -54,8 +55,6 @@
     .hero { align-items: flex-start; }
     .hero .inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .hero .say { max-width: 40ch; }
-    .hero .button { display: block; max-width: 420px; }
-    .hero .on { max-width: 420px; text-align: center; }
     .ring { width: min(100%, 380px); max-width: none; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -74,7 +73,8 @@
     <div>
       <h1>Everyone gets a song.</h1>
       <p class="say">Turns mixes your Apple Music playlists into one queue that takes turns, so no one person takes over the music.</p>
-      <a class="button" href="https://apps.apple.com/app/id6779756400">Get Turns on the App Store</a>
+      <!-- Apple's own artwork, unchanged. Keep the clear space around it. -->
+      <a class="badge" href="https://apps.apple.com/app/id6779756400"><picture><source srcset="/images/app-store-white.svg" media="(prefers-color-scheme: dark)"><img src="/images/app-store-black.svg" alt="Download on the App Store" width="180" height="60"></picture></a>
       <p class="on">Free for iPhone, iPad, Mac, and&nbsp;Apple&nbsp;Vision&nbsp;Pro.</p>
     </div>
 

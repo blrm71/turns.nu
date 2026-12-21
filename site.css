@@ -24,6 +24,7 @@
   --lavender: #e9e0ff;
   --card: #ffffff;
   --line: #dcd6ee;
+  --quiet: #f3f1fa;
   --button: #1b1b38;
   --button-ink: #ffffff;
   --link: #5b32c4;
@@ -39,6 +40,7 @@
     --lavender: #2a2150;
     --card: #1f1e30;
     --line: #3a3753;
+    --quiet: #211f33;
     --button: #ffffff;
     --button-ink: #1b1b38;
     --link: #c3afff;
@@ -136,5 +138,6 @@ footer.ruled .inner { border-top: 1px solid var(--line); padding-top: 28px; }
 footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; padding: 0; margin-bottom: 10px; }
 footer li a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
 footer li a:hover { text-decoration: underline; }
+@media (max-width: 420px) { footer ul { gap: 0 16px; } }
 footer p { max-width: 90ch; }
 footer p + p { margin-top: 4px; }

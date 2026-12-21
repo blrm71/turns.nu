@@ -22,54 +22,181 @@
 <link rel="icon" href="/images/icon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/images/ring.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/site.css">
 <style>
-  .hero { flex: 1; display: flex; align-items: center; padding-top: 12px; padding-bottom: clamp(28px, 5vw, 56px); }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 12px; }
+  .art { display: block; width: 100%; border-radius: 16%; }
+
+  /* Opening */
+  .opening { min-height: min(100vh, 900px); min-height: min(100svh, 900px); }
+  .hero { flex: 1; display: flex; align-items: center; padding-top: 12px; padding-bottom: clamp(36px, 6vw, 72px); }
   .hero .inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
   .hero h1 { font-size: clamp(46px, 7vw, 88px); font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; }
   .hero .say { margin-top: 22px; max-width: 34ch; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; }
-  .hero .badge { display: inline-block; margin-top: 30px; }
-  .hero .badge img { width: auto; height: 60px; }
+  .badge { display: inline-block; margin-top: 30px; }
+  .badge img { width: auto; height: 60px; }
   .hero .on { margin-top: 18px; font-size: 16px; color: var(--mute); }
 
-  /* The ring from the app icon. Each quarter turn brings the next playlist's song to the middle. */
-  .ring { position: relative; width: min(100%, 520px); max-width: calc(100svh - 230px); margin: 0 auto; justify-self: center; }
+  /* The logo's ring. Each quarter turn brings the next playlist's song to the middle. */
+  .ring { position: relative; width: min(100%, 520px); max-width: calc(100svh - 190px); margin: 0 auto; justify-self: center; }
   .ring::before { content: ""; display: block; padding-top: 100%; }
   .ring > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-  .arrows { overflow: visible; transition: transform 0.9s cubic-bezier(0.5, 0, 0.15, 1.12); }
-  .now { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .arrows { transition: transform 0.9s cubic-bezier(0.5, 0, 0.15, 1.12); }
+  .now { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 4%; text-align: center; }
   .songs { position: relative; width: 56%; }
   .song { transition: opacity 0.35s ease 0.25s, transform 0.6s cubic-bezier(0.3, 0, 0.2, 1.1) 0.2s; }
   .song + .song { position: absolute; top: 0; left: 0; right: 0; }
   .song:not(.playing) { opacity: 0; transform: scale(0.86); transition-delay: 0s; }
-  .song svg { display: block; width: 58%; margin: 0 auto; border-radius: 16%; box-shadow: 0 10px 28px var(--shade); }
+  .song .art { width: 54%; margin: 0 auto; box-shadow: 0 10px 28px var(--shade); }
   .song b { display: block; margin-top: 12px; font-size: clamp(17px, 1.9vw, 22px); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
   .song span { display: block; font-size: clamp(14px, 1.3vw, 16px); line-height: 1.35; color: var(--mute); }
-  .pause { width: 44px; height: 44px; margin-top: 6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+  .pause { width: 44px; height: 44px; margin-top: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
   .pause svg { display: block; width: 22px; height: 22px; margin: 0 auto; }
   .pause .play, .pause[aria-pressed="true"] .bars { display: none; }
   .pause[aria-pressed="true"] .play { display: block; }
   .pause:focus-visible { border-radius: 50%; outline-offset: 0; }
 
+  /* Every section after the opening */
+  .part { padding-top: clamp(56px, 8vw, 112px); padding-bottom: clamp(56px, 8vw, 112px); }
+  .part h2 { font-size: clamp(34px, 5vw, 58px); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
+  .part .lede { margin-top: 16px; max-width: 46ch; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; }
+  .part h3 { font-size: 22px; font-weight: 800; }
+  .mint { background: var(--mint); }
+  .lavender { background: var(--lavender); }
+
+  /* The mix you can try */
+  .try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 72px); margin-top: clamp(28px, 4vw, 48px); align-items: start; }
+  .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .list { position: relative; padding: 14px 14px 16px; border: 0; border-radius: 24px; background: var(--quiet); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s ease; }
+  .list .art { opacity: 0.55; transition: opacity 0.2s ease; }
+  .list b { display: block; margin-top: 12px; font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .list span { display: block; font-size: 15px; color: var(--mute); }
+  .list[aria-pressed="true"] { background: var(--tint); }
+  .list[aria-pressed="true"] .art { opacity: 1; }
+  .tick { position: absolute; top: 24px; right: 24px; width: 32px; height: 32px; border-radius: 50%; background: #ffffff; color: #1b1b38; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 0, 0.2, 1.5); }
+  .list[aria-pressed="true"] .tick { opacity: 1; transform: none; }
+  .list:focus-visible { border-radius: 24px; }
+  .next { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .next li { display: flex; align-items: center; gap: 14px; padding: 8px 16px 8px 8px; border-radius: 16px; background: var(--tint); animation: arrive 0.35s cubic-bezier(0.3, 0, 0.2, 1.1) both; animation-delay: calc(var(--n) * 35ms); }
+  .next .art { flex: none; width: 48px; }
+  .next b { display: block; font-weight: 700; line-height: 1.25; }
+  .next span { display: block; font-size: 14px; line-height: 1.35; color: var(--mute); }
+  .next li.none { min-height: 64px; padding-left: 16px; background: var(--quiet); }
+  .hint { margin-top: 14px; min-height: 3.1em; font-size: 16px; color: var(--mute); }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+  .road { --tint: rgba(246, 146, 40, 0.2); } .moon { --tint: rgba(34, 185, 160, 0.2); } .rain { --tint: rgba(130, 90, 240, 0.18); } .stairs { --tint: rgba(236, 60, 134, 0.16); }
+
+  /* How it works: the phones stand on the section's bottom edge */
+  .how { padding-bottom: 0; overflow: hidden; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(20px, 4vw, 56px); margin-top: clamp(28px, 4vw, 48px); }
+  .steps li { display: flex; flex-direction: column; }
+  .steps p { margin: 8px 0 28px; max-width: 34ch; }
+  .steps figure { position: relative; margin-top: auto; height: clamp(300px, 34vw, 440px); overflow: hidden; }
+  .steps img { width: min(88%, 300px); height: auto; margin: 0 auto; }
+  .steps .pair { width: min(100%, 340px); }
+
+  /* Party */
+  .party .inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px clamp(28px, 6vw, 96px); align-items: center; }
+  .party ul { list-style: none; padding: 0; margin-top: 28px; max-width: 46ch; }
+  .party li { padding: 14px 0; border-top: 1px solid var(--rule); }
+  .party .free { margin-top: 22px; padding: 18px 22px; border-radius: 20px; background: var(--card); max-width: 46ch; font-weight: 600; text-wrap: balance; }
+  .party img { width: min(100%, 380px); height: auto; margin: 0 auto; }
+
+  /* When you'd use it */
+  .times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 40px); margin-top: clamp(28px, 4vw, 48px); }
+  .times svg { display: block; width: 100%; height: auto; border-radius: 28px; }
+  .times h3 { margin-top: 20px; }
+  .times p { margin-top: 6px; }
+
+  /* Devices */
+  .devices { padding-bottom: 0; overflow: hidden; background: var(--mint) linear-gradient(170deg, var(--lavender), var(--mint)); }
+  .lineup { display: flex; align-items: flex-end; justify-content: center; margin-top: clamp(32px, 5vw, 64px); }
+  .lineup img { height: auto; }
+  .lineup .mac { width: 62%; }
+  .lineup .ipad { width: 25%; margin-right: -7%; margin-bottom: -6%; z-index: 1; }
+  .lineup .iphone { width: 13%; margin-left: -6%; margin-bottom: -5%; z-index: 1; }
+  .vision { position: relative; }
+  .vision img { width: 100%; height: clamp(360px, 56.25vw, 860px); object-fit: cover; object-position: 50% 62%; }
+  .vision figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 80px; padding-bottom: 24px; color: #ffffff; font-size: 18px; font-weight: 600; background: linear-gradient(transparent, rgba(30, 14, 4, 0.78)); }
+
+  /* Free and Pro */
+  .plans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 20px; margin-top: clamp(28px, 4vw, 48px); }
+  .plan { padding: clamp(24px, 3vw, 40px); border-radius: 32px; background: var(--quiet); }
+  .plan h3 { font-size: 26px; }
+  .plan .price { margin-top: 4px; font-size: 18px; opacity: 0.8; }
+  .plan ul { margin-top: 20px; padding: 0; list-style: none; }
+  .plan li { position: relative; padding: 9px 0 9px 32px; }
+  .plan li::before { content: ""; position: absolute; left: 3px; top: 15px; width: 13px; height: 7px; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+  .plan.pro { background: #1b1b38; color: #ffffff; }
+  @media (min-width: 980px) { .plan.pro ul { columns: 2; column-gap: 32px; } .plan.pro li { break-inside: avoid; } }
+  .plans + p { margin-top: 20px; color: var(--mute); }
+
+  .promise p { text-wrap: balance; margin-top: 16px; font-size: clamp(18px, 1.7vw, 21px); max-width: 56ch; }
+  .promise a, .faq a { font-weight: 600; }
+  .promise a { color: inherit; }
+
+  .faq dl { margin: clamp(20px, 3vw, 36px) 0 0; }
+  .faq dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 56px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .faq dt { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .faq dd { margin: 0; max-width: 60ch; }
+
+  .last { background: var(--lavender) linear-gradient(170deg, var(--mint), var(--lavender)); }
+  .last .part { padding-bottom: clamp(32px, 5vw, 64px); }
+  .last .part img[alt=""] { width: 88px; height: 88px; margin-bottom: 20px; }
+
   @media (max-width: 760px) {
+    .top nav .wide { display: none; }
     .hero { align-items: flex-start; }
     .hero .inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .hero .say { max-width: 40ch; }
     .ring { width: min(100%, 380px); max-width: none; }
+    .try, .party .inner, .plans { grid-template-columns: minmax(0, 1fr); }
+    .steps, .times { grid-template-columns: minmax(0, 1fr); }
+    .how { padding-bottom: clamp(56px, 8vw, 112px); }
+    .steps { gap: 48px; }
+    .steps figure { width: 100%; height: 340px; margin-top: 0; padding-top: 28px; border-radius: 28px; background: var(--lavender); }
+    .steps p { margin-bottom: 20px; max-width: 40ch; }
+    /* Small playlist buttons, so the queue they change is on the same screen */
+    .lists { gap: 10px; }
+    .list { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 64px; padding: 8px; border-radius: 18px; }
+    .list .art { flex: none; width: 48px; }
+    .list b { flex: 1; margin: 0; font-size: 16px; }
+    .list span { display: none; }
+    .list .tick { top: 4px; left: 36px; right: auto; width: 24px; height: 24px; }
+    .try { gap: 20px; }
+    .party img { width: min(84%, 340px); }
+    .lineup .mac { width: 88%; margin: 0 -8%; }
+    .lineup .ipad { width: 34%; margin-right: -12%; }
+    .lineup .iphone { width: 18%; margin-left: -4%; }
+    .vision img { height: auto; aspect-ratio: 1 / 1; object-position: 60% 50%; }
+    .vision figcaption { position: static; padding-top: 14px; padding-bottom: 0; background: none; color: var(--mute); font-size: 16px; }
+    .faq dl > div { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .arrows, .song { transition: none; }
+    html { scroll-behavior: auto; }
+    .arrows, .song, .list, .list .art, .tick { transition: none; }
+    .next li { animation: none; }
   }
 </style>
 </head>
 <body>
-<div class="poster">
+<!-- The covers of the made-up playlists -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="art-road" viewBox="0 0 120 120"><path fill="#fbc56a" d="M0 0h120v120H0z"/><circle cx="60" cy="58" r="24" fill="#fff3d6"/><path fill="#ee7a35" d="M0 66l26-14 22 14h26l20-18 26 20v52H0z"/><path fill="#b84a25" d="M0 74h120v46H0z"/><path fill="#33263f" d="M56 74h8l30 46H26z"/><path fill="#ffd98f" d="M59.200 80h1.600l1 8h-3.600zM58 93h4l1.500 11h-7zM56 109h8l1.500 11h-11z"/></symbol>
+    <symbol id="art-moon" viewBox="0 0 120 120"><path fill="#0f5f66" d="M0 0h120v120H0z"/><g fill="#bdeee0"><circle cx="20" cy="24" r="2"/><circle cx="98" cy="18" r="2.500"/><circle cx="104" cy="52" r="1.800"/><circle cx="14" cy="58" r="1.800"/></g><circle cx="60" cy="40" r="25" fill="#ffe9a8"/><circle cx="51" cy="34" r="5" fill="#f2cf78"/><circle cx="69" cy="46" r="4" fill="#f2cf78"/><path fill="#083f46" d="M18 104h84v6a5 5 0 0 1-5 5H23a5 5 0 0 1-5-5z"/><g fill="#f0a94e"><rect x="26" y="91" width="68" height="12" rx="6"/><rect x="29" y="78" width="62" height="12" rx="6"/><rect x="25" y="65" width="70" height="12" rx="6"/></g><path fill="#fff6dc" d="M50 60h20a4 4 0 0 1 4 4v3H46v-3a4 4 0 0 1 4-4z"/></symbol>
+    <symbol id="art-rain" viewBox="0 0 120 120"><path fill="#4b2fa6" d="M0 0h120v120H0z"/><path fill="#6a4bd0" d="M0 0h120v44L0 82z"/><g stroke="#bba6ff" stroke-width="3" stroke-linecap="round"><path d="M22 14l-4 12M46 8l-4 12M76 12l-4 12M102 8l-4 12M14 46l-4 12M108 40l-4 12"/></g><path fill="#ffcf6b" d="M60 28c24 0 40 17 42 37-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0 2-20 18-37 42-37z"/><path fill="#f0a94e" d="M60 28c12 6 19 20 21 37-6-6-15-6-21 0z"/><path d="M60 24v68a8 8 0 0 1-16 0" fill="none" stroke="#f7f1ff" stroke-width="4" stroke-linecap="round"/><path fill="#33208a" d="M0 106h120v14H0z"/></symbol>
+    <symbol id="art-stairs" viewBox="0 0 120 120"><path fill="#f7a3bf" d="M0 0h120v120H0z"/><circle cx="92" cy="28" r="13" fill="#fff0c9"/><path fill="#d93a7c" d="M0 98h30V78h30V58h30V38h30v82H0z"/><path fill="#a01f5b" d="M0 104h36V84h30V64h30V44h24v76H0z"/><path fill="#ffe3ec" d="M0 95h30v4H0zM30 75h30v4H30zM60 55h30v4H60zM90 35h30v4H90z"/></symbol>
+</svg>
+
+<div class="poster opening">
   <header class="top band"><div class="inner">
     <a class="brand" href="/" aria-current="page"><img src="/images/icon-240.png" alt="" width="36" height="36">Turns</a>
-    <nav aria-label="Site"><a href="/support">Support</a></nav>
+    <nav aria-label="Site"><a class="wide" href="#how">How it works</a><a href="#party">Party Mode</a><a class="wide" href="#pro">Pro</a><a href="/support">Support</a></nav>
   </div></header>
 
-  <main class="hero band"><div class="inner">
+  <div class="hero band"><div class="inner">
     <div>
       <h1>Everyone gets a song.</h1>
       <p class="say">Turns mixes your Apple Music playlists into one queue that takes turns, so no one person takes over the music.</p>
@@ -78,56 +205,134 @@
       <p class="on">Free for iPhone, iPad, Mac, and&nbsp;Apple&nbsp;Vision&nbsp;Pro.</p>
     </div>
 
-    <div class="ring" id="ring" role="group" aria-label="Four playlists taking turns">
-      <svg class="arrows" id="arrows" viewBox="0 0 400 400" aria-hidden="true">
-        <defs>
-          <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#ffa82e"/><stop offset="1" stop-color="#fb5a38"/></linearGradient>
-          <linearGradient id="pink" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#ff7096"/><stop offset="1" stop-color="#ea3c8c"/></linearGradient>
-          <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#9d5cf2"/><stop offset="1" stop-color="#4195e6"/></linearGradient>
-          <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#2fb0dc"/><stop offset="1" stop-color="#22c9a6"/></linearGradient>
-          <!-- One arrow, sitting at the top of the ring and pointing clockwise. The others are quarter turns of it. -->
-          <g id="arrow">
-            <path d="M130.9 44.7A170 170 0 0 1 290 55.8" fill="none" stroke-width="24" stroke-linecap="round"/>
-            <path d="M314 31L334 96L272 88Z" stroke-width="16" stroke-linejoin="round"/>
-          </g>
-        </defs>
-        <use href="#arrow" fill="url(#orange)" stroke="url(#orange)"/>
-        <use href="#arrow" fill="url(#pink)" stroke="url(#pink)" transform="rotate(90 200 200)"/>
-        <use href="#arrow" fill="url(#violet)" stroke="url(#violet)" transform="rotate(180 200 200)"/>
-        <use href="#arrow" fill="url(#teal)" stroke="url(#teal)" transform="rotate(270 200 200)"/>
-      </svg>
-
+    <div class="ring" role="group" aria-label="Four playlists taking turns">
+      <img class="arrows" id="arrows" src="/images/ring.webp" alt="" width="1200" height="1200">
       <div class="now">
         <div class="songs" id="songs">
-          <div class="song playing">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#fbc56a" d="M0 0h120v120H0z"/><circle cx="60" cy="58" r="24" fill="#fff3d6"/><path fill="#ee7a35" d="M0 66l26-14 22 14h26l20-18 26 20v52H0z"/><path fill="#b84a25" d="M0 74h120v46H0z"/><path fill="#33263f" d="M56 74h8l30 46H26z"/><path fill="#ffd98f" d="M59.200 80h1.600l1 8h-3.600zM58 93h4l1.500 11h-7zM56 109h8l1.500 11h-11z"/></svg>
-            <b>Mile Marker 9</b><span>Road Trip</span>
-          </div>
-          <div class="song" aria-hidden="true">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#0f5f66" d="M0 0h120v120H0z"/><g fill="#bdeee0"><circle cx="20" cy="24" r="2"/><circle cx="98" cy="18" r="2.500"/><circle cx="104" cy="52" r="1.800"/><circle cx="14" cy="58" r="1.800"/></g><circle cx="60" cy="40" r="25" fill="#ffe9a8"/><circle cx="51" cy="34" r="5" fill="#f2cf78"/><circle cx="69" cy="46" r="4" fill="#f2cf78"/><path fill="#083f46" d="M18 104h84v6a5 5 0 0 1-5 5H23a5 5 0 0 1-5-5z"/><g fill="#f0a94e"><rect x="26" y="91" width="68" height="12" rx="6"/><rect x="29" y="78" width="62" height="12" rx="6"/><rect x="25" y="65" width="70" height="12" rx="6"/></g><path fill="#fff6dc" d="M50 60h20a4 4 0 0 1 4 4v3H46v-3a4 4 0 0 1 4-4z"/></svg>
-            <b>Moon Pancakes</b><span>Kids’ Favorites</span>
-          </div>
-          <div class="song" aria-hidden="true">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#4b2fa6" d="M0 0h120v120H0z"/><path fill="#6a4bd0" d="M0 0h120v44L0 82z"/><g stroke="#bba6ff" stroke-width="3" stroke-linecap="round"><path d="M22 14l-4 12M46 8l-4 12M76 12l-4 12M102 8l-4 12M14 46l-4 12M108 40l-4 12"/></g><path fill="#ffcf6b" d="M60 28c24 0 40 17 42 37-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0 2-20 18-37 42-37z"/><path fill="#f0a94e" d="M60 28c12 6 19 20 21 37-6-6-15-6-21 0z"/><path d="M60 24v68a8 8 0 0 1-16 0" fill="none" stroke="#f7f1ff" stroke-width="4" stroke-linecap="round"/><path fill="#33208a" d="M0 106h120v14H0z"/></svg>
-            <b>After the Rain</b><span>Sunday Jazz</span>
-          </div>
-          <div class="song" aria-hidden="true">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#f7a3bf" d="M0 0h120v120H0z"/><circle cx="92" cy="28" r="13" fill="#fff0c9"/><path fill="#d93a7c" d="M0 98h30V78h30V58h30V38h30v82H0z"/><path fill="#a01f5b" d="M0 104h36V84h30V64h30V44h24v76H0z"/><path fill="#ffe3ec" d="M0 95h30v4H0zM30 75h30v4H30zM60 55h30v4H60zM90 35h30v4H90z"/></svg>
-            <b>Stairs</b><span>Workout</span>
-          </div>
+          <div class="song playing"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-road"/></svg><b>Mile Marker 9</b><span>Road Trip</span></div>
+          <div class="song" aria-hidden="true"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-moon"/></svg><b>Moon Pancakes</b><span>Kids’ Favorites</span></div>
+          <div class="song" aria-hidden="true"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-rain"/></svg><b>After the Rain</b><span>Sunday Jazz</span></div>
+          <div class="song" aria-hidden="true"><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-stairs"/></svg><b>Stairs</b><span>Workout</span></div>
         </div>
         <button class="pause" id="pause" type="button" aria-pressed="false" aria-label="Pause the animation">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="bars" d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path class="play" d="M7 4.800v14.400a1 1 0 0 0 1.500.86l12-7.200a1 1 0 0 0 0-1.720l-12-7.200A1 1 0 0 0 7 4.800z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="bars" d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path class="play" d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/></svg>
         </button>
       </div>
     </div>
-  </div></main>
+  </div></div>
+</div>
 
+<main>
+<section class="part band" id="try"><div class="inner">
+  <h2>Try a mix</h2>
+  <p class="lede">Tap the playlists you want, and watch them take turns.</p>
+  <div class="try">
+    <div class="lists" id="lists" role="group" aria-label="Playlists"></div>
+    <div>
+      <ol class="next" id="next" aria-label="Playing next"></ol>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="part how mint band" id="how"><div class="inner">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>Pick your playlists</h3><p>Choose two or more from your Apple Music library.</p>
+      <figure><img src="/images/iphone-pick.webp" alt="Turns on iPhone with three playlists checked: Classic Country, Classic Rock, and Oldies" width="640" height="1323" loading="lazy"></figure></li>
+    <li><h3>They take turns</h3><p>Each playlist is shuffled, then the songs alternate. A song that’s in more than one plays once.</p>
+      <figure><img class="pair" src="/images/iphone-playing.webp" alt="Two songs playing in Turns, one after the other, each from a different playlist" width="760" height="1472" loading="lazy"></figure></li>
+    <li><h3>Save your mixes</h3><p>Keep your favorite combinations and replay them with one tap. Part of Turns Pro.</p>
+      <figure><img src="/images/iphone-mix.webp" alt="A mix of four playlists in Turns, with Reshuffle and Save Mix buttons" width="640" height="1323" loading="lazy"></figure></li>
+  </ol>
+</div></section>
+
+<section class="part party lavender band" id="party"><div class="inner">
+  <div>
+    <h2>Everyone’s a DJ</h2>
+    <p class="lede">Start a party, and your device becomes the speaker. Friends nearby add songs from their own devices, or you add songs for them on yours.</p>
+    <ul>
+      <li>Friends scan your code, or type it in. No shared Wi‑Fi needed.</li>
+      <li>Turns keeps the order fair, whoever adds the most songs.</li>
+      <li>Everyone sees whose song is on and who’s up next.</li>
+    </ul>
+    <p class="free">Anyone can join a party for free. Hosting is part of Turns Pro.</p>
+  </div>
+  <img src="/images/iphone-party.webp" alt="A party in Turns on iPhone: the song playing now, the songs coming up with the name of the person who picked each one, and everyone’s own list" width="820" height="1694" loading="lazy">
+</div></section>
+
+<section class="part band" id="when"><div class="inner">
+  <h2>Good company for</h2>
+  <div class="times">
+    <div>
+      <svg viewBox="0 0 360 270" role="img" aria-label="A car on a hill road at sunset"><path fill="#ffc266" d="M0 0h360v270H0z"/><circle cx="262" cy="104" r="46" fill="#fff1cf"/><path fill="#f58a3c" d="M0 168c50-44 106-52 168-22 54 26 118 20 192-26v150H0z"/><path fill="#c9512a" d="M0 212c70-34 150-40 226-20 48 12 92 10 134-6v84H0z"/><path fill="#33263f" d="M0 240c90-26 220-28 360-8v38H0z"/><path d="M14 256c100-18 210-19 336-6" fill="none" stroke="#ffd98f" stroke-width="4" stroke-dasharray="22 18"/><path fill="#1f9e95" d="M84 196c4-10 10-14 22-15l22-28c6-8 12-11 22-11h54c10 0 17 3 24 11l24 27c20 2 30 9 32 24l2 18c0 7-4 11-11 11H92c-8 0-12-4-12-12 0-9 1-17 4-25z"/><path fill="#137a75" d="M80 222c60 8 130 8 206-2v2c0 7-4 11-11 11H92c-7 0-11-4-12-11z"/><path fill="#d9f5ef" d="M136 158c4-5 8-7 14-7h20v29h-52zM180 151h22c7 0 11 2 15 7l19 22h-56z"/><circle cx="196" cy="169" r="8" fill="#33263f"/><circle cx="152" cy="171" r="6" fill="#33263f"/><g fill="#241b2e"><circle cx="124" cy="234" r="19"/><circle cx="238" cy="234" r="19"/></g><g fill="#f7ead2"><circle cx="124" cy="234" r="8"/><circle cx="238" cy="234" r="8"/></g><path fill="#fff1cf" d="M276 196h9c2 3 3 7 3 11h-12z"/><g fill="#33263f"><path d="M88 112V76l28-7v35" fill="none" stroke="#33263f" stroke-width="5" stroke-linejoin="round"/><circle cx="81" cy="112" r="9"/><circle cx="109" cy="104" r="9"/></g></svg>
+      <h3>The car</h3><p>One for the kids, one for the grown‑ups. Kids Mode, part of Pro, skips songs marked explicit.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 360 270" role="img" aria-label="A laundry basket and a dumbbell by a window"><path fill="#9fe0cf" d="M0 0h360v270H0z"/><path fill="#e9fbf5" d="M36 28h118v120H36z"/><path fill="#c7f0e4" d="M36 100l118-46v94H36z"/><path fill="#1f9e95" d="M28 20h134v8H28zM28 148h134v10H28zM91 28h8v120h-8zM36 84h118v7H36z"/><path fill="#17807a" d="M0 214h360v56H0z"/><path fill="#126661" d="M0 214h360v8H0z"/><path fill="#f8b04a" d="M206 132c10-24 32-30 48-14 12-18 42-14 46 12l8 22H196z"/><path fill="#ea4c8c" d="M240 124c14-14 36-10 42 8l6 20h-58z"/><path fill="#8259ec" d="M196 138c14-12 32-8 38 6l2 10h-46z"/><path fill="#fff6e6" d="M180 150h140l-14 88a10 10 0 0 1-10 8h-92a10 10 0 0 1-10-8z"/><path fill="#e6d5b8" d="M174 146h152a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H174a6 6 0 0 1-6-6v-6a6 6 0 0 1 6-6z"/><g fill="#e6d5b8"><rect x="204" y="178" width="10" height="46" rx="5"/><rect x="228" y="178" width="10" height="46" rx="5"/><rect x="252" y="178" width="10" height="46" rx="5"/><rect x="276" y="178" width="10" height="46" rx="5"/></g><g fill="#1b1b38"><rect x="58" y="226" width="80" height="10" rx="5"/><rect x="42" y="206" width="18" height="50" rx="8"/><rect x="136" y="206" width="18" height="50" rx="8"/><rect x="30" y="214" width="12" height="34" rx="6"/><rect x="154" y="214" width="12" height="34" rx="6"/></g></svg>
+      <h3>Chores and workouts</h3><p>Your playlists keep trading places while your hands are busy.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 360 270" role="img" aria-label="A speaker and drinks on a table under string lights"><path fill="#5b36b8" d="M0 0h360v270H0z"/><path fill="#7046d6" d="M0 0h360v96C250 140 120 150 0 118z"/><path d="M-6 34c60 40 116 42 180 10 66 34 128 28 192-14" fill="none" stroke="#2d1b66" stroke-width="4"/><g><circle cx="42" cy="66" r="11" fill="#ffc04d"/><circle cx="92" cy="74" r="11" fill="#ff7aa8"/><circle cx="142" cy="66" r="11" fill="#58dcbf"/><circle cx="206" cy="66" r="11" fill="#ffc04d"/><circle cx="256" cy="68" r="11" fill="#ff7aa8"/><circle cx="308" cy="58" r="11" fill="#58dcbf"/></g><path fill="#f3a04c" d="M0 214h360v56H0z"/><path fill="#d9792c" d="M0 214h360v9H0z"/><rect x="126" y="104" width="108" height="118" rx="20" fill="#1b1b38"/><rect x="126" y="104" width="22" height="118" rx="11" fill="#30305a"/><circle cx="182" cy="178" r="31" fill="#30305a"/><circle cx="182" cy="178" r="17" fill="#ea4c8c"/><circle cx="182" cy="126" r="11" fill="#30305a"/><circle cx="182" cy="126" r="5" fill="#58dcbf"/><path fill="#ffe1ec" d="M46 166h50l-7 56H53z"/><path fill="#ea4c8c" d="M49 184h44l-5 38H54z"/><path d="M78 178l14-38" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/><path fill="#dff8f1" d="M268 158h48l-7 64h-34z"/><path fill="#2bbfa2" d="M270 178h44l-5 44h-34z"/><circle cx="312" cy="160" r="13" fill="#ffc04d"/></svg>
+      <h3>Friends over</h3><p>Everyone picks, and nobody has to pass the aux.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="part devices band" id="devices"><div class="inner">
+  <h2>On every screen you have</h2>
+  <p class="lede">One app and one purchase for iPhone, iPad, Mac, and Apple Vision Pro. Your mixes follow you with iCloud.</p>
+  <div class="lineup">
+    <img class="ipad" src="/images/ipad-library.webp" alt="Turns on iPad" width="900" height="1176" loading="lazy">
+    <img class="mac" src="/images/mac-mixes.webp" alt="Turns on Mac" width="1500" height="979" loading="lazy">
+    <img class="iphone" src="/images/iphone-mixes.webp" alt="Turns on iPhone" width="480" height="1206" loading="lazy">
+  </div>
+</div></section>
+<figure class="vision">
+  <img src="/images/vision-library.webp" srcset="/images/vision-library-small.webp 1200w, /images/vision-library.webp 2400w" sizes="100vw" alt="The Turns library floating in a living room on Apple Vision Pro" width="2400" height="1350" loading="lazy">
+  <figcaption class="band"><div class="inner">Turns on Apple Vision Pro</div></figcaption>
+</figure>
+
+<section class="part band" id="pro"><div class="inner">
+  <h2>Free, or Pro once</h2>
+  <div class="plans">
+    <div class="plan"><h3>Turns</h3><p class="price">Free</p>
+      <ul><li>Mix two playlists</li><li>Join any party</li><li>Sync with iCloud</li></ul></div>
+    <div class="plan pro"><h3>Turns Pro</h3><p class="price">$6.99 in the US, one time</p>
+      <ul><li>Mix as many playlists as you like</li><li>Choose how many songs each playlist gets per turn, or play it in order</li><li>Hear fresh songs first</li><li>Save mixes, and see every recent one</li><li>Host a party, and revisit it later</li><li>Keep explicit songs out with Kids Mode</li><li>Pick your own colors</li></ul></div>
+  </div>
+  <p>No subscription. Works on all your Apple devices, and with Family Sharing.</p>
+</div></section>
+
+<section class="part promise mint band"><div class="inner">
+  <h2>Your listening stays yours</h2>
+  <p>No account, no ads, and no tracking, in the app or on this site. <a href="/privacy">Read the privacy policy</a></p>
+</div></section>
+
+<section class="part faq band" id="questions"><div class="inner">
+  <h2>Questions</h2>
+  <dl>
+    <div><dt>Do I need Apple Music?</dt><dd>Yes, to play music. Turns plays songs from Apple Music, so it needs a subscription.</dd></div>
+    <div><dt>Do we all have to be on the same Wi‑Fi?</dt><dd>No. Friends nearby can join over Wi‑Fi or Bluetooth.</dd></div>
+    <div><dt>What if someone doesn’t have an iPhone?</dt><dd>Add them on your device, and they still get their turn. Turns for Android is on the way.</dd></div>
+    <div><dt>Is Turns Pro a subscription?</dt><dd>No. You buy it once, for all your Apple devices.</dd></div>
+    <div><dt>Something isn’t working. Where do I go?</dt><dd>The <a href="/support">support page</a> covers the common fixes and has our email address.</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<div class="last">
+  <div class="part band"><div class="inner">
+    <img src="/images/icon-240.png" alt="" width="88" height="88" loading="lazy">
+    <h2>Pick the first song.</h2>
+    <a class="badge" href="https://apps.apple.com/app/id6779756400"><picture><source srcset="/images/app-store-white.svg" media="(prefers-color-scheme: dark)"><img src="/images/app-store-black.svg" alt="Download on the App Store" width="180" height="60"></picture></a>
+  </div></div>
   <footer class="band"><div class="inner">
-    <ul><li><a href="https://apps.apple.com/app/id6779756400">Get Turns</a></li><li><a href="/support">Support</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://nuvo-software.com">nuvō</a></li></ul>
+    <ul><li><a href="https://apps.apple.com/app/id6779756400">Get Turns</a></li><li><a href="/support">Support</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/press">Press</a></li><li><a href="https://nuvo-software.com">nuvō</a></li></ul>
     <p>© 2026 nuvō. Apple Music, App Store, iPhone, iPad, Mac, and Apple Vision Pro are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</p>
   </div></footer>
 </div>
+
 <script>
   // Turns the ring a quarter every few seconds and brings the next song in.
   (function () {
@@ -152,6 +357,55 @@
     }
     pause.addEventListener("click", function () { setPlaying(!timer); });
     setPlaying(!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches));
+  })();
+
+  // The mix you can try. The playlists and songs are made up.
+  (function () {
+    var playlists = [
+      { name: "Road Trip", art: "road", on: true, songs: ["Open Windows", "Mile Marker 9", "Diner Coffee", "Long Way Home"] },
+      { name: "Kids’ Favorites", art: "moon", on: true, songs: ["Dinosaur Parade", "Seven Silly Socks", "Moon Pancakes", "The Bathtub Song"] },
+      { name: "Sunday Jazz", art: "rain", on: false, songs: ["Slow Elevator", "Blue Kettle", "After the Rain", "Corner Table"] },
+      { name: "Workout", art: "stairs", on: false, songs: ["Second Wind", "Stairs", "Loud Shoes", "One More Set"] }
+    ];
+    var ROWS = 8;
+    var lists = document.getElementById("lists");
+    var next = document.getElementById("next");
+    var hint = document.getElementById("hint");
+
+    function art(name) {
+      return '<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-' + name + '"/></svg>';
+    }
+    lists.innerHTML = playlists.map(function (list, i) {
+      return '<button type="button" class="list ' + list.art + '" id="list-' + i + '" aria-pressed="' + list.on + '">' + art(list.art) +
+        '<svg class="tick" viewBox="0 0 32 32" aria-hidden="true"><path d="M9.5 16.5l4.5 4.5 9-9.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        "<b>" + list.name + "</b><span>" + list.songs.length + " songs</span></button>";
+    }).join("");
+
+    function draw() {
+      var picked = playlists.filter(function (list) { return list.on; });
+      var rows = [];
+      if (picked.length > 1) {
+        for (var round = 0; rows.length < ROWS; round += 1) {
+          picked.forEach(function (list) {
+            if (rows.length < ROWS) rows.push({ list: list, song: list.songs[round] });
+          });
+        }
+      }
+      next.innerHTML = rows.length ? rows.map(function (row, i) {
+        return '<li class="' + row.list.art + '" style="--n:' + i + '">' + art(row.list.art) + "<div><b>" + row.song + "</b><span>" + row.list.name + "</span></div></li>";
+      }).join("") : '<li class="none">Pick at least two playlists.</li>';
+      hint.textContent = picked.length > 2 ? picked.length + " playlists, one song each per turn. Mixing more than two is part of Turns Pro."
+        : picked.length === 2 ? "Two playlists, one song each per turn. That’s free." : "";
+    }
+    lists.addEventListener("click", function (event) {
+      var button = event.target.closest("button");
+      if (!button) return;
+      var list = playlists[Number(button.id.slice(5))];
+      list.on = !list.on;
+      button.setAttribute("aria-pressed", String(list.on));
+      draw();
+    });
+    draw();
   })();
 </script>
 </body>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Join a Turns party</title>
+<meta name="description" content="Everyone takes turns picking the songs. Get Turns to join in.">
+<meta name="theme-color" content="#cbe9d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12382a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Turns">
+<meta property="og:title" content="You’re invited to a Turns party">
+<meta property="og:description" content="Everyone takes turns picking the songs. Tap to join while you’re nearby.">
+<meta property="og:image" content="https://turns.nu/images/share-join.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="You’re invited to a Turns party.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Safari's banner for Turns. Its Open hands the app the party as a turns://join link (below). -->
+<meta name="apple-itunes-app" content="app-id=6779756400" id="app-banner">
+<script>
+  // The party rides after the "#", so it never reaches this site: read it here, on the phone.
+  // The same names and encoding as PartyInviteLink in the apps; a "+" is a plus, not a space.
+  (function () {
+    var details = location.hash.replace(/^#/, "");
+    var values = {};
+    details.split("&").forEach(function (pair) {
+      if (!pair) return;
+      var at = pair.indexOf("=");
+      var name = at < 0 ? pair : pair.slice(0, at);
+      var value = at < 0 ? "" : pair.slice(at + 1);
+      try { name = decodeURIComponent(name); value = decodeURIComponent(value); } catch (e) { /* keep it as it came */ }
+      values[name] = value.trim();
+    });
+    var party = values.service && values.code ? {
+      code: values.code.toUpperCase(),
+      host: values.host || "",
+      appLink: "turns://join?" + details
+    } : null;
+    window.turnsParty = party;
+    if (party) {
+      document.getElementById("app-banner").setAttribute("content", "app-id=6779756400, app-argument=" + party.appLink);
+    }
+  })();
+</script>
+<link rel="icon" href="/images/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .join { flex: 1; width: 100%; max-width: 488px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top, 0px)) 24px 32px; text-align: center; }
+  .join > img { width: 88px; height: 88px; margin: 0 auto; }
+  .join h1 { margin-top: 16px; font-size: clamp(30px, 8.4vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+  .join .lede { margin-top: 12px; text-wrap: balance; }
+  .code { margin-top: 22px; padding: 16px 20px 18px; border-radius: 24px; background: var(--card); box-shadow: 0 10px 28px var(--shade); }
+  .code span { display: block; font-size: 16px; font-weight: 600; color: var(--mute); }
+  .code strong { display: block; margin-top: 2px; padding-left: 0.16em; font-size: clamp(56px, 17vw, 76px); font-weight: 800; line-height: 1; letter-spacing: 0.16em; }
+  .buttons { margin-top: 22px; }
+  .buttons .button { display: block; font-size: 18px; }
+  .buttons .button + .button { margin-top: 10px; }
+  .buttons p { margin-top: 6px; }
+  .buttons p a { display: inline-block; padding: 10px 8px; color: inherit; font-weight: 600; }
+  .android { margin-top: 22px; padding: 20px; border-radius: 24px; background: var(--card); font-weight: 600; text-wrap: balance; }
+  .join ol { margin-top: 20px; padding: 0; list-style: none; counter-reset: step; text-align: left; }
+  .join li { position: relative; padding: 12px 0 12px 44px; border-top: 1px solid var(--rule); counter-increment: step; }
+  .join li:first-child { border-top: 0; }
+  .join li::before { content: counter(step); position: absolute; left: 0; top: 11px; width: 28px; height: 28px; border-radius: 50%; background: var(--button); color: var(--button-ink); font-size: 15px; font-weight: 700; line-height: 28px; text-align: center; }
+  .join .fine { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="poster">
+<main class="join">
+  <img src="/images/icon-240.png" alt="Turns" width="88" height="88">
+
+  <h1 id="title">Got a party code?</h1>
+  <p class="lede" id="lede">Everyone takes turns picking the songs. Get Turns, then type the code to join in.</p>
+
+  <p class="code" id="code-card" hidden><span>Party code</span><strong id="code"></strong></p>
+
+  <!-- Android guests, until Turns is on Google Play. -->
+  <p class="android" id="no-android" hidden>Turns isn’t on Android yet. Ask <span id="android-host">the host</span> to add you on their device, and you’ll still get your turn.</p>
+
+  <div class="buttons" id="buttons">
+    <a class="button" id="app-store" href="https://apps.apple.com/app/id6779756400">Get Turns on the App Store</a>
+    <a class="button" id="google-play" href="#" hidden>Get Turns on Google Play</a>
+    <p id="have-it" hidden>Already have Turns? <a id="open" href="#">Open it</a></p>
+  </div>
+
+  <ol id="steps">
+    <li>Open Turns and go to Party.</li>
+    <li>Tap Join a Party.</li>
+    <li>Stay close to the host, then pick <span id="step-code">the party’s code</span> under Nearby or type it in.</li>
+  </ol>
+
+  <p class="fine" id="note" hidden>The party’s details stay on your device. They’re in this link after the #, which never reaches this website.</p>
+</main>
+
+<footer class="band"><div class="inner">
+  <ul><li><a href="/">About Turns</a></li><li><a href="/support">Support</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://nuvo-software.com">nuvō</a></li></ul>
+  <p>© 2026 nuvō. App Store is a trademark of Apple Inc., registered in the U.S. and other countries and regions.</p>
+</div></footer>
+</div>
+<script>
+  (function () {
+    // Google Play's page, once Turns for Android is out there.
+    var googlePlayUrl = "";
+
+    var party = window.turnsParty;
+    var onAndroid = /Android/i.test(navigator.userAgent);
+    function byId(id) { return document.getElementById(id); }
+
+    // A name is whatever the host typed, so keep a very long one from filling the page.
+    var letters = party ? Array.from(party.host) : [];
+    var host = letters.length > 40 ? letters.slice(0, 40).join("").trim() + "…" : letters.join("");
+
+    if (googlePlayUrl) {
+      byId("google-play").href = googlePlayUrl;
+      byId("google-play").hidden = false;
+    }
+    if (onAndroid) byId("app-store").hidden = true;
+    if (!party && !onAndroid) return;
+
+    if (party) {
+      var title = host ? "You’re invited to " + host + "’s party" : "You’re invited to a party";
+      byId("title").textContent = title;
+      document.title = title;
+    }
+    if (onAndroid && !googlePlayUrl) {
+      byId("lede").textContent = "Everyone takes turns picking the songs.";
+      if (host) byId("android-host").textContent = host;
+      byId("no-android").hidden = false;
+      byId("buttons").hidden = true;
+      byId("steps").hidden = true;
+      return;
+    }
+    if (!party) return;
+
+    byId("lede").textContent = "Everyone takes turns picking the songs. Get Turns to join in.";
+    byId("code").textContent = party.code;
+    byId("code-card").hidden = false;
+    byId("step-code").textContent = party.code;
+    byId("note").hidden = false;
+
+    // Safari shows an error for this link when Turns isn't installed, so the App Store leads.
+    byId("open").href = party.appLink;
+    byId("have-it").hidden = false;
+  })();
+</script>
+</body>
+</html>

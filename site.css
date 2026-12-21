@@ -1,0 +1,140 @@
+/* turns.nu: one stylesheet for every page. Mint to lavender, from the app icon.
+   Colors are plain custom properties with a dark set, so phones back to iOS 15 get them. */
+@font-face {
+  font-family: Figtree;
+  src: url("/fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Figtree;
+  src: url("/fonts/figtree-ext.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --ink: #1b1b38;
+  --mute: #54546e;
+  --mint: #cbe9d8;
+  --lavender: #e9e0ff;
+  --card: #ffffff;
+  --line: #dcd6ee;
+  --button: #1b1b38;
+  --button-ink: #ffffff;
+  --link: #5b32c4;
+  --shade: rgba(43, 35, 92, 0.16);
+  --rule: rgba(43, 35, 92, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14141f;
+    --ink: #f3f1fb;
+    --mute: #b3b0c9;
+    --mint: #12382a;
+    --lavender: #2a2150;
+    --card: #1f1e30;
+    --line: #3a3753;
+    --button: #ffffff;
+    --button-ink: #1b1b38;
+    --link: #c3afff;
+    --shade: rgba(0, 0, 0, 0.42);
+    --rule: rgba(255, 255, 255, 0.16);
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 17px/1.55 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+img { display: block; max-width: 100%; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+
+/* Full-width bands share one gutter, and keep clear of a phone's camera cutout. */
+.band {
+  padding-left: max(24px, 5vw, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, 5vw, env(safe-area-inset-right, 0px));
+}
+.inner { max-width: 1120px; margin: 0 auto; }
+
+/* Pages that are one screen of color: home, join, not found. */
+.poster {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--lavender) linear-gradient(170deg, var(--mint), var(--lavender)) no-repeat;
+}
+
+/* Top bar */
+.top { padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-bottom: 18px; }
+.top .inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
+.brand img { width: 36px; height: 36px; }
+.top nav { display: flex; gap: 4px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: inherit; font-weight: 600; text-decoration: none; }
+.top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* Buttons */
+.button {
+  display: inline-block;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.button:hover { opacity: 0.88; }
+@media (max-width: 359px) { .button { padding-left: 12px; padding-right: 12px; } }
+.button:focus-visible { border-radius: 999px; }
+
+/* Reading pages: support and privacy */
+.masthead { background: var(--lavender) linear-gradient(170deg, var(--mint), var(--lavender)) no-repeat; padding-bottom: clamp(36px, 6vw, 72px); }
+.masthead h1 { font-size: clamp(38px, 6vw, 60px); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; margin-top: clamp(20px, 4vw, 48px); }
+.masthead p { max-width: 56ch; margin-top: 16px; font-size: 19px; line-height: 1.5; }
+.masthead .button { margin-top: 24px; }
+.masthead .fine { font-size: 16px; color: var(--mute); }
+
+.reading { padding-top: clamp(32px, 5vw, 64px); padding-bottom: clamp(48px, 7vw, 96px); }
+.reading section { padding: 28px 0; border-top: 1px solid var(--line); }
+.reading section:first-child { border-top: 0; padding-top: 0; }
+.reading section:last-child { padding-bottom: 0; }
+.reading h2 { font-size: clamp(22px, 2.4vw, 26px); font-weight: 800; }
+.reading h3 { font-size: 18px; font-weight: 700; margin-top: 20px; }
+.reading p, .reading ul, .reading ol { margin-top: 12px; max-width: 66ch; }
+.reading ul, .reading ol { padding-left: 22px; }
+.reading li + li { margin-top: 8px; }
+.reading li::marker { color: var(--mute); }
+@media (min-width: 860px) {
+  .reading section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 0 56px; padding: 40px 0; }
+  .reading section > div > :first-child { margin-top: 0; }
+}
+@media (max-width: 859px) {
+  .reading section > div { margin-top: 4px; }
+}
+
+/* Footer */
+footer { padding-top: 28px; padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); font-size: 14px; line-height: 1.5; color: var(--mute); }
+footer.ruled .inner { border-top: 1px solid var(--line); padding-top: 28px; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; padding: 0; margin-bottom: 10px; }
+footer li a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+footer li a:hover { text-decoration: underline; }
+footer p { max-width: 90ch; }
+footer p + p { margin-top: 4px; }

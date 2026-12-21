@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turns: everyone gets a song</title>
+<meta name="description" content="Turns mixes your Apple Music playlists into one queue that takes turns, so no one person takes over the music. Free for iPhone, iPad, Mac, and Apple Vision Pro.">
+<link rel="canonical" href="https://turns.nu/">
+<meta name="theme-color" content="#cbe9d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12382a" media="(prefers-color-scheme: dark)">
+<meta name="apple-itunes-app" content="app-id=6779756400">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://turns.nu/">
+<meta property="og:site_name" content="Turns">
+<meta property="og:title" content="Turns: everyone gets a song">
+<meta property="og:description" content="Your Apple Music playlists, mixed into one queue that takes turns.">
+<meta property="og:image" content="https://turns.nu/images/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Turns. Everyone gets a song.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .hero { flex: 1; display: flex; align-items: center; padding-top: 12px; padding-bottom: clamp(28px, 5vw, 56px); }
+  .hero .inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .hero h1 { font-size: clamp(46px, 7vw, 88px); font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; }
+  .hero .say { margin-top: 22px; max-width: 34ch; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; }
+  .hero .button { margin-top: 30px; font-size: 18px; }
+  .hero .on { margin-top: 14px; font-size: 16px; color: var(--mute); }
+
+  /* The ring from the app icon. Each quarter turn brings the next playlist's song to the middle. */
+  .ring { position: relative; width: min(100%, 520px); max-width: calc(100svh - 230px); margin: 0 auto; justify-self: center; }
+  .ring::before { content: ""; display: block; padding-top: 100%; }
+  .ring > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .arrows { overflow: visible; transition: transform 0.9s cubic-bezier(0.5, 0, 0.15, 1.12); }
+  .now { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .songs { position: relative; width: 56%; }
+  .song { transition: opacity 0.35s ease 0.25s, transform 0.6s cubic-bezier(0.3, 0, 0.2, 1.1) 0.2s; }
+  .song + .song { position: absolute; top: 0; left: 0; right: 0; }
+  .song:not(.playing) { opacity: 0; transform: scale(0.86); transition-delay: 0s; }
+  .song svg { display: block; width: 58%; margin: 0 auto; border-radius: 16%; box-shadow: 0 10px 28px var(--shade); }
+  .song b { display: block; margin-top: 12px; font-size: clamp(17px, 1.9vw, 22px); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+  .song span { display: block; font-size: clamp(14px, 1.3vw, 16px); line-height: 1.35; color: var(--mute); }
+  .pause { width: 44px; height: 44px; margin-top: 6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+  .pause svg { display: block; width: 22px; height: 22px; margin: 0 auto; }
+  .pause .play, .pause[aria-pressed="true"] .bars { display: none; }
+  .pause[aria-pressed="true"] .play { display: block; }
+  .pause:focus-visible { border-radius: 50%; outline-offset: 0; }
+
+  @media (max-width: 760px) {
+    .hero { align-items: flex-start; }
+    .hero .inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .hero .say { max-width: 40ch; }
+    .hero .button { display: block; max-width: 420px; }
+    .hero .on { max-width: 420px; text-align: center; }
+    .ring { width: min(100%, 380px); max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrows, .song { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header class="top band"><div class="inner">
+    <a class="brand" href="/" aria-current="page"><img src="/images/icon-240.png" alt="" width="36" height="36">Turns</a>
+    <nav aria-label="Site"><a href="/support">Support</a></nav>
+  </div></header>
+
+  <main class="hero band"><div class="inner">
+    <div>
+      <h1>Everyone gets a song.</h1>
+      <p class="say">Turns mixes your Apple Music playlists into one queue that takes turns, so no one person takes over the music.</p>
+      <a class="button" href="https://apps.apple.com/app/id6779756400">Get Turns on the App Store</a>
+      <p class="on">Free for iPhone, iPad, Mac, and&nbsp;Apple&nbsp;Vision&nbsp;Pro.</p>
+    </div>
+
+    <div class="ring" id="ring" role="group" aria-label="Four playlists taking turns">
+      <svg class="arrows" id="arrows" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#ffa82e"/><stop offset="1" stop-color="#fb5a38"/></linearGradient>
+          <linearGradient id="pink" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#ff7096"/><stop offset="1" stop-color="#ea3c8c"/></linearGradient>
+          <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#9d5cf2"/><stop offset="1" stop-color="#4195e6"/></linearGradient>
+          <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="330" y2="0"><stop stop-color="#2fb0dc"/><stop offset="1" stop-color="#22c9a6"/></linearGradient>
+          <!-- One arrow, sitting at the top of the ring and pointing clockwise. The others are quarter turns of it. -->
+          <g id="arrow">
+            <path d="M130.9 44.7A170 170 0 0 1 290 55.8" fill="none" stroke-width="24" stroke-linecap="round"/>
+            <path d="M314 31L334 96L272 88Z" stroke-width="16" stroke-linejoin="round"/>
+          </g>
+        </defs>
+        <use href="#arrow" fill="url(#orange)" stroke="url(#orange)"/>
+        <use href="#arrow" fill="url(#pink)" stroke="url(#pink)" transform="rotate(90 200 200)"/>
+        <use href="#arrow" fill="url(#violet)" stroke="url(#violet)" transform="rotate(180 200 200)"/>
+        <use href="#arrow" fill="url(#teal)" stroke="url(#teal)" transform="rotate(270 200 200)"/>
+      </svg>
+
+      <div class="now">
+        <div class="songs" id="songs">
+          <div class="song playing">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#fbc56a" d="M0 0h120v120H0z"/><circle cx="60" cy="58" r="24" fill="#fff3d6"/><path fill="#ee7a35" d="M0 66l26-14 22 14h26l20-18 26 20v52H0z"/><path fill="#b84a25" d="M0 74h120v46H0z"/><path fill="#33263f" d="M56 74h8l30 46H26z"/><path fill="#ffd98f" d="M59.200 80h1.600l1 8h-3.600zM58 93h4l1.500 11h-7zM56 109h8l1.500 11h-11z"/></svg>
+            <b>Mile Marker 9</b><span>Road Trip</span>
+          </div>
+          <div class="song" aria-hidden="true">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#0f5f66" d="M0 0h120v120H0z"/><g fill="#bdeee0"><circle cx="20" cy="24" r="2"/><circle cx="98" cy="18" r="2.500"/><circle cx="104" cy="52" r="1.800"/><circle cx="14" cy="58" r="1.800"/></g><circle cx="60" cy="40" r="25" fill="#ffe9a8"/><circle cx="51" cy="34" r="5" fill="#f2cf78"/><circle cx="69" cy="46" r="4" fill="#f2cf78"/><path fill="#083f46" d="M18 104h84v6a5 5 0 0 1-5 5H23a5 5 0 0 1-5-5z"/><g fill="#f0a94e"><rect x="26" y="91" width="68" height="12" rx="6"/><rect x="29" y="78" width="62" height="12" rx="6"/><rect x="25" y="65" width="70" height="12" rx="6"/></g><path fill="#fff6dc" d="M50 60h20a4 4 0 0 1 4 4v3H46v-3a4 4 0 0 1 4-4z"/></svg>
+            <b>Moon Pancakes</b><span>Kids’ Favorites</span>
+          </div>
+          <div class="song" aria-hidden="true">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#4b2fa6" d="M0 0h120v120H0z"/><path fill="#6a4bd0" d="M0 0h120v44L0 82z"/><g stroke="#bba6ff" stroke-width="3" stroke-linecap="round"><path d="M22 14l-4 12M46 8l-4 12M76 12l-4 12M102 8l-4 12M14 46l-4 12M108 40l-4 12"/></g><path fill="#ffcf6b" d="M60 28c24 0 40 17 42 37-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0-6-6-15-6-21 0 2-20 18-37 42-37z"/><path fill="#f0a94e" d="M60 28c12 6 19 20 21 37-6-6-15-6-21 0z"/><path d="M60 24v68a8 8 0 0 1-16 0" fill="none" stroke="#f7f1ff" stroke-width="4" stroke-linecap="round"/><path fill="#33208a" d="M0 106h120v14H0z"/></svg>
+            <b>After the Rain</b><span>Sunday Jazz</span>
+          </div>
+          <div class="song" aria-hidden="true">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#f7a3bf" d="M0 0h120v120H0z"/><circle cx="92" cy="28" r="13" fill="#fff0c9"/><path fill="#d93a7c" d="M0 98h30V78h30V58h30V38h30v82H0z"/><path fill="#a01f5b" d="M0 104h36V84h30V64h30V44h24v76H0z"/><path fill="#ffe3ec" d="M0 95h30v4H0zM30 75h30v4H30zM60 55h30v4H60zM90 35h30v4H90z"/></svg>
+            <b>Stairs</b><span>Workout</span>
+          </div>
+        </div>
+        <button class="pause" id="pause" type="button" aria-pressed="false" aria-label="Pause the animation">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="bars" d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path class="play" d="M7 4.800v14.400a1 1 0 0 0 1.500.86l12-7.200a1 1 0 0 0 0-1.720l-12-7.200A1 1 0 0 0 7 4.800z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div></main>
+
+  <footer class="band"><div class="inner">
+    <ul><li><a href="https://apps.apple.com/app/id6779756400">Get Turns</a></li><li><a href="/support">Support</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://nuvo-software.com">nuvō</a></li></ul>
+    <p>© 2026 nuvō. Apple Music, App Store, iPhone, iPad, Mac, and Apple Vision Pro are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</p>
+  </div></footer>
+</div>
+<script>
+  // Turns the ring a quarter every few seconds and brings the next song in.
+  (function () {
+    var arrows = document.getElementById("arrows");
+    var songs = document.getElementById("songs").children;
+    var pause = document.getElementById("pause");
+    var turn = 0, timer = null;
+
+    function next() {
+      if (document.hidden) return;
+      songs[turn % 4].classList.remove("playing");
+      songs[turn % 4].setAttribute("aria-hidden", "true");
+      turn += 1;
+      songs[turn % 4].classList.add("playing");
+      songs[turn % 4].removeAttribute("aria-hidden");
+      arrows.style.transform = "rotate(" + turn * 90 + "deg)";
+    }
+    function setPlaying(playing) {
+      clearInterval(timer);
+      timer = playing ? setInterval(next, 3000) : null;
+      pause.setAttribute("aria-pressed", String(!playing));
+    }
+    pause.addEventListener("click", function () { setPlaying(!timer); });
+    setPlaying(!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches));
+  })();
+</script>
+</body>
+</html>

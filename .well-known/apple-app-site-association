@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["X673MK999K.nuvo.Turns"],
+        "components": [
+          {
+            "/": "/join",
+            "comment": "Party invites. The party rides after the #, so the path is all that's matched."
+          }
+        ]
+      }
+    ]
+  }
+}
